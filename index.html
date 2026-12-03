@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lớp Học Dấu Vết — Quên Cục Bộ</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: #f4efe6;
+      background-image: linear-gradient(180deg, #f4efe6 72%, #dfd6c7 72%);
+      color: #222629;
+      min-height: 100vh;
+    }
+    .top-bar {
+      max-width: 880px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: #fffdf9;
+      border: 1px solid #d8cfc0;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .pill-dark { background: #21382f; color: #f7f4eb; border-color: #21382f; }
+    .classroom {
+      max-width: 880px;
+      margin: 0 auto;
+      background: #fffdf9;
+      border: 2px solid #d8cfc0;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(34, 38, 41, 0.08);
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #ebe4d7;
+      flex-wrap: wrap;
+    }
+    .header-row h2 { margin: 0; font-size: 20px; color: #6e4726; }
+    .header-row p { margin: 3px 0 0; font-size: 13px; color: #5b6268; }
+    .window {
+      display: flex;
+      gap: 5px;
+      background: #e9f3f7;
+      border: 4px solid #9a673b;
+      border-radius: 9px;
+      padding: 5px;
+    }
+    .pane {
+      width: 28px;
+      height: 36px;
+      background: linear-gradient(160deg, #ffffff, #d8eef7);
+      border: 1px solid #b6d7e6;
+      border-radius: 3px;
+    }
+    .chalkboard {
+      background: radial-gradient(circle at top left, #2a473c, #21382f);
+      color: #f7f4eb;
+      border: 8px solid #7c512c;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.28);
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #c7ddd3;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tag { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 6px; font-weight: 700; }
+    .question-text { font-size: 18.5px; line-height: 1.5; font-weight: 500; min-height: 52px; margin: 6px 0 14px; }
+    .mcq-list { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
+    .mcq-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(255,253,249,0.1);
+      color: #f7f4eb;
+      border: 1.5px solid rgba(247,244,235,0.28);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    .mcq-btn.wrong { background: #fdecea; color: #8a241b; border-color: #e08277; }
+    .mcq-btn.correct { background: #e7f5ec; color: #1b5230; border-color: #68b885; }
+    .key-badge {
+      font-weight: 700;
+      background: rgba(255,255,255,0.15);
+      padding: 2px 7px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .mcq-btn.wrong .key-badge { background: #8a241b; color: #ffffff; }
+    .mcq-btn.correct .key-badge { background: #1b5230; color: #ffffff; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button { cursor: pointer; border: none; border-radius: 9px; padding: 9px 14px; font-size: 13.5px; font-weight: 600; }
+    .btn-outline { background: transparent; color: #f7f4eb; border: 1px solid rgba(247,244,235,0.45); }
+    .btn-send { background: #b85d3b; color: #000000; }
+    .btn-secondary { background: #e7dfd1; color: #000000; }
+
+    .lecturer-box {
+      margin-top: 16px;
+      background: #f7ece6;
+      border: 1.5px solid #e2cfc4;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (max-width: 620px) { .lecturer-box { flex-direction: column; align-items: center; } }
+    .avatar-col { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .lecturer-svg { width: 146px; height: 158px; animation: cozyFloat 2.8s ease-in-out infinite; overflow: visible; }
+    .lecturer-svg .head-group { transform-origin: 60px 52px; }
+    .lecturer-svg.wrong-mode .head-group { animation: cozyHeadShake 0.8s ease-in-out 2; }
+    .lecturer-svg .arms-default { display: block; }
+    .lecturer-svg .arms-crossed { display: none; }
+    .lecturer-svg.wrong-mode .arms-default { display: none; }
+    .lecturer-svg.wrong-mode .arms-crossed { display: block; }
+    .lecturer-svg .mouth-normal { display: block; }
+    .lecturer-svg .mouth-happy { display: none; }
+    .lecturer-svg .mouth-pout { display: none; }
+    .lecturer-svg.correct-mode .mouth-normal { display: none; }
+    .lecturer-svg.correct-mode .mouth-happy { display: block; }
+    .lecturer-svg.wrong-mode .mouth-normal { display: none; }
+    .lecturer-svg.wrong-mode .mouth-pout { display: block; }
+    @keyframes cozyFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    @keyframes cozyHeadShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-14deg); }
+      40% { transform: rotate(14deg); }
+      60% { transform: rotate(-11deg); }
+      80% { transform: rotate(11deg); }
+    }
+    .name-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #5c4338;
+      background: #ead9ce;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .bubble {
+      flex: 1;
+      background: #fffdf9;
+      border: 1px solid #e6dccb;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .bubble-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .bubble-title { font-weight: 700; font-size: 13.5px; color: #5c4338; }
+    .chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #efe9de;
+      color: #4c5258;
+    }
+    .chip.ok { background: #e7f5ec; color: #1b5230; }
+    .chip.hint { background: #fdf2ed; color: #b85d3b; }
+    .bubble-text { margin: 0; font-size: 14px; line-height: 1.5; }
+
+    .desk {
+      margin-top: 18px;
+      background: #faf6ee;
+      border: 1.5px solid #e2d9c8;
+      border-top: 5px solid #9a673b;
+      border-radius: 14px;
+      padding: 16px;
+      color: #000000;
+    }
+    .desk h3 { margin: 0 0 12px; font-size: 16px; color: #000000; }
+    .field { margin-bottom: 10px; }
+    .desk label { display: block; font-size: 13px; font-weight: 800; color: #000000; margin-bottom: 4px; }
+    .req { color: #000000; }
+    .desk input, .desk textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cfc5b4;
+      border-radius: 9px;
+      font-size: 14px;
+      background: #fff;
+      color: #000000;
+    }
+    .desk input::placeholder, .desk textarea::placeholder { color: #000000; opacity: 0.7; }
+    textarea { min-height: 74px; resize: vertical; }
+    .notice {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      display: none;
+      background: #eef4f8;
+      color: #000000;
+      border: 1px solid #c5dceb;
+    }
+    .notice.show { display: block; }
+    .thankyou-box {
+      margin-top: 16px;
+      display: none;
+      background: #fffdf8;
+      border: 2px solid #9a673b;
+      border-radius: 16px;
+      padding: 20px;
+      color: #000000;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+    .thankyou-box.show { display: block; }
+    .thankyou-title { font-size: 16px; font-weight: 800; color: #000000; margin: 0 0 8px; }
+    .thankyou-msg { font-size: 15px; line-height: 1.65; color: #000000; margin: 0 0 12px; }
+    .saved-list {
+      margin-top: 16px;
+      border-top: 1px dashed #cfc5b4;
+      padding-top: 12px;
+      color: #000000;
+    }
+    .saved-item {
+      background: #ffffff;
+      border: 1px solid #e2d9c8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #000000;
+    }
+    .progress-note { font-size: 12.5px; font-weight: 700; color: #000000; margin-left: auto; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="pill">🏫 Lớp học: Quên cục bộ (Rối loạn phân ly)</div>
+    <div class="pill pill-dark" id="visitorPill">👥 Đã có: 0 người vào lớp</div>
+  </div>
+
+  <div class="classroom">
+    <div class="header-row">
+      <div>
+        <h2>Lớp Học Dấu Vết</h2>
+        <p>Bấm vào đáp án A, B, C hoặc D để xem ngay kết quả, lời giải thích và lưu dấu vết của bạn</p>
+      </div>
+      <div class="window"><div class="pane"></div><div class="pane"></div></div>
+    </div>
+
+    <div class="chalkboard">
+      <div class="meta">
+        <span class="tag" id="qCat">Đang tải...</span>
+        <span id="qNum">Câu 1 / 8</span>
+      </div>
+      <div class="question-text" id="qBody">Đang tải...</div>
+      <div class="mcq-list" id="mcqList"></div>
+      <div class="btn-row">
+        <button type="button" class="btn-outline" onclick="pickRandom()">🎲 Đổi câu ngẫu nhiên</button>
+        <button type="button" class="btn-outline" onclick="pickNext()">→ Câu tiếp theo</button>
+        <span class="progress-note" id="answeredProgress">Đã chọn: 0 / 8 câu</span>
+      </div>
+    </div>
+
+    <div class="lecturer-box">
+      <div class="avatar-col">
+        <svg id="lecturerAvatar" class="lecturer-svg" viewBox="0 0 130 138" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cô giảng viên minh họa 2D ấm áp">
+          <defs>
+            <radialGradient id="blushLeft" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f28482" stop-opacity="0.62" />
+              <stop offset="100%" stop-color="#f28482" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="blushRight" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f28482" stop-opacity="0.62" />
+              <stop offset="100%" stop-color="#f28482" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <path d="M33 44 C30 72, 32 96, 40 104 C54 106, 76 106, 90 104 C95 94, 94 68, 88 42 C84 20, 38 20, 33 44 Z" fill="#432818" />
+          <polygon points="46,85 57,96 48,101" fill="#ffffff" stroke="#8d99ae" stroke-width="1" />
+          <polygon points="74,85 63,96 72,101" fill="#ffffff" stroke="#8d99ae" stroke-width="1" />
+          <path d="M30 134 C32 102, 43 92, 60 92 C77 92, 88 102, 90 134 Z" fill="#ffffff" />
+          <path d="M31 134 C32 104, 41 94, 51 93 L57 116 L60 112 L63 116 L69 93 C79 94, 88 104, 89 134 Z" fill="#98a6b5" />
+          <circle cx="60" cy="118" r="2.2" fill="#52606d" />
+          <circle cx="60" cy="127" r="2.2" fill="#52606d" />
+          <rect x="54" y="74" width="12" height="15" rx="5" fill="#f7cfa8" />
+          <path d="M54 83 Q60 87 66 83" fill="none" stroke="#e09f7d" stroke-width="1.6" stroke-linecap="round" />
+          <g class="arms-default">
+            <path d="M34 100 Q24 114 28 126" fill="none" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" />
+            <circle cx="28" cy="127" r="5.2" fill="#f7cfa8" />
+            <path d="M86 100 Q96 114 92 126" fill="none" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" />
+            <circle cx="92" cy="127" r="5.2" fill="#f7cfa8" />
+          </g>
+          <g class="arms-crossed">
+            <path d="M33 101 Q45 112 74 111" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" />
+            <path d="M87 101 Q75 114 46 113" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" />
+            <circle cx="75" cy="111" r="4.8" fill="#f7cfa8" />
+            <circle cx="45" cy="113" r="4.8" fill="#f7cfa8" />
+          </g>
+          <g class="head-group">
+            <ellipse cx="60" cy="53" rx="25" ry="27" fill="#fad3b0" />
+            <ellipse cx="43" cy="61" rx="8.5" ry="6.5" fill="url(#blushLeft)" />
+            <ellipse cx="77" cy="61" rx="8.5" ry="6.5" fill="url(#blushRight)" />
+            <path d="M44 43 Q48.5 40.5 52.5 43" fill="none" stroke="#6f4e37" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M67.5 43 Q71.5 40.5 76 43" fill="none" stroke="#6f4e37" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M43.5 53 Q48.5 46.5 53.5 53" fill="none" stroke="#2b211c" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M66.5 53 Q71.5 46.5 76.5 53" fill="none" stroke="#2b211c" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M60 56 L58.8 59.2 L61.2 59.5" fill="none" stroke="#c95c63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="mouth-normal" d="M56 65 Q60 69.5 64 65 Z" fill="#c94c63" />
+            <path class="mouth-happy" d="M54.5 64.5 Q60 72.5 65.5 64.5 Z" fill="#d9536f" />
+            <path class="mouth-pout" d="M56 68 Q60 65 64 68" fill="none" stroke="#c94c63" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M34 50 C34 26, 86 24, 86 48 C78 36, 63 34, 49 38 C41 40, 36 45, 34 50 Z" fill="#432818" />
+          </g>
+        </svg>
+        <span class="name-tag">Cô Giảng Viên</span>
+      </div>
+      <div class="bubble">
+        <div class="bubble-top">
+          <span class="bubble-title" id="lecTitle">Lời giải thích từ cô giảng viên</span>
+          <span class="chip" id="lecChip">Chờ bạn chọn</span>
+        </div>
+        <p class="bubble-text" id="lecBody">Bấm vào một đáp án A, B, C hoặc D trên bảng là cô giảng viên sẽ báo kết quả và giải thích ngay!</p>
+      </div>
+    </div>
+
+    <div class="desk">
+      <h3>✍️ Để lại dấu vết &amp; lưu đáp án của bạn</h3>
+      <div class="field">
+        <label for="fullName">Họ và tên (biệt danh của bạn) <span class="req">*</span></label>
+        <input type="text" id="fullName" placeholder="Ví dụ: Nguyễn Văn A hoặc biệt danh của bạn" />
+      </div>
+      <div class="field">
+        <label for="ans">Chia sẻ thêm của bạn (không bắt buộc)</label>
+        <textarea id="ans" placeholder="Viết thêm suy nghĩ của bạn..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-send" onclick="saveAttempt()">💾 Lưu đáp án &amp; hoàn thành</button>
+        <button type="button" class="btn-secondary" onclick="toggleSavedList()">📋 Xem các lượt đã lưu</button>
+        <button type="button" class="btn-secondary" onclick="downloadJson()">⬇️ Tải dữ liệu JSON</button>
+      </div>
+      <div class="notice" id="msg"></div>
+      <div class="thankyou-box" id="thankYouBox">
+        <p class="thankyou-title">✨ Lời cảm ơn từ booth Dấu Vết</p>
+        <p class="thankyou-msg" id="thankYouText"></p>
+        <button type="button" class="btn-secondary" onclick="startNewPlayer()">🔄 Người tiếp theo vào chơi</button>
+      </div>
+      <div class="saved-list" id="savedList" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    const THANK_YOU_TEXT = 'Cảm ơn các bạn rất nhiều vì đã ghé chơi và để lại "dấu vết" của riêng mình tại booth triển lãm Dấu Vết! Hy vọng trò chơi nhỏ vừa rồi đã mang lại cho bạn thêm vài phút thư giãn và những góc nhìn thật thú vị. Hẹn gặp lại các bạn ở những chặng dừng tiếp theo nhé! ✨';
+
+    const QUESTIONS = [
+      {
+        category: "Quizizz • Câu 1",
+        text: "Câu 1. Khi một người không thể nhớ lại những điều đã xảy ra trong quá khứ, theo bạn, nguyên nhân nào có thể dẫn đến tình trạng này?",
+        options: {
+          A: "Do thiếu ngủ, căng thẳng hoặc mất tập trung",
+          B: "Do những thay đổi trong não bộ, chấn thương hoặc một số bệnh lý",
+          C: "Do những trải nghiệm tâm lý căng thẳng hoặc sang chấn",
+          D: "Tất cả những nguyên nhân trên đều có thể xảy ra"
+        },
+        correct: "D",
+        explanation: "Việc không nhớ lại chuyện quá khứ có thể bắt nguồn từ nhiều nhóm nguyên nhân khác nhau: thiếu ngủ/căng thẳng/mất tập trung, yếu tố sinh học - thần kinh ở não, hoặc sang chấn tâm lý."
+      },
+      {
+        category: "Quizizz • Câu 4",
+        text: "Câu 4. Điểm khác biệt nổi bật giữa quên thông thường và sa sút trí tuệ là gì?",
+        options: {
+          A: "Quên thông thường thường chỉ xảy ra với những thông tin nhỏ, còn sa sút trí tuệ có thể ảnh hưởng đến nhiều chức năng nhận thức và sinh hoạt hằng ngày",
+          B: "Quên thông thường luôn nghiêm trọng hơn sa sút trí tuệ",
+          C: "Sa sút trí tuệ chỉ khiến con người quên vị trí đồ vật",
+          D: "Hai tình trạng này hoàn toàn giống nhau"
+        },
+        correct: "A",
+        explanation: "Quên thông thường thường chỉ liên quan đến những thông tin nhỏ hoặc nhất thời, trong khi sa sút trí tuệ ảnh hưởng đến nhiều chức năng nhận thức và sinh hoạt hằng ngày."
+      },
+      {
+        category: "Quizizz • Câu 6",
+        text: "Câu 6. Theo bạn, rối loạn phân ly là gì?",
+        options: {
+          A: "Một tình trạng khiến con người luôn buồn bã và mất hứng thú với cuộc sống.",
+          B: "Một nhóm rối loạn liên quan đến sự gián đoạn trong việc kết nối giữa trí nhớ, ý thức, cảm nhận bản thân hoặc nhận thức về môi trường xung quanh.",
+          C: "Một tình trạng khiến con người không thể học tập và ghi nhớ bất kỳ kiến thức nào.",
+          D: "Một dạng sa sút trí tuệ thường gặp ở người cao tuổi."
+        },
+        correct: "B",
+        explanation: "Rối loạn phân ly liên quan đến sự gián đoạn trong việc kết nối giữa trí nhớ, ý thức, cảm nhận bản thân hoặc nhận thức về môi trường xung quanh."
+      },
+      {
+        category: "Quizizz • Câu 3",
+        text: "Câu 3. Bạn vừa đặt điện thoại xuống bàn nhưng vài phút sau lại không nhớ mình đã để ở đâu. Theo bạn, đây là hiện tượng gì?",
+        options: {
+          A: "Quên thông thường",
+          B: "Sa sút trí tuệ",
+          C: "Căng thẳng",
+          D: "Mất hoàn toàn khả năng ghi nhớ"
+        },
+        correct: "A",
+        explanation: "Đặt đồ rồi quên vị trí trong vài phút thường là quên thông thường do thiếu tập trung hoặc lơ đễnh."
+      },
+      {
+        category: "Quizizz • Câu 7",
+        text: "Câu 7. Một người không thể nhớ lại những thông tin quan trọng sau một sự kiện sang chấn tâm lý, dù không có tổn thương não. Đây có thể là gì?",
+        options: {
+          A: "Mất trí nhớ tạm thời",
+          B: "Sa sút trí tuệ",
+          C: "Quên phân ly",
+          D: "Quên thông thường"
+        },
+        correct: "C",
+        explanation: "Không thể nhớ lại những thông tin quan trọng sau một sự kiện sang chấn tâm lý dù không có tổn thương não thường gợi ý đến quên phân ly."
+      },
+      {
+        category: "Quizizz • Câu 2",
+        text: "Câu 2. Một người lớn tuổi thường xuyên quên đường về nhà, quên tên người thân và gặp khó khăn khi thực hiện những công việc quen thuộc. Theo bạn, tình trạng này do?",
+        options: {
+          A: "Quên thông thường",
+          B: "Sa sút trí tuệ",
+          C: "Người đó không chú ý đến mọi việc xung quanh",
+          D: "Người đó cố tình không muốn ghi nhớ"
+        },
+        correct: "B",
+        explanation: "Quên đường về nhà, quên tên người thân và khó khăn trong các công việc quen thuộc là những biểu hiện gắn với sa sút trí tuệ."
+      },
+      {
+        category: "Quizizz • Câu 8",
+        text: "Câu 8 Một người vẫn nhớ cuộc sống của mình nhưng không thể nhớ lại một khoảng thời gian hoặc một sự kiện cụ thể. Đây có thể là dạng nào của quên phân ly?",
+        options: {
+          A: "Quên toàn bộ",
+          B: "Quên cục bộ",
+          C: "Quên chọn lọc",
+          D: "Quên thông thường"
+        },
+        correct: "B",
+        explanation: "Khi vẫn nhớ cuộc sống nhưng không nhớ lại một khoảng thời gian hoặc sự kiện cụ thể, đó là quên cục bộ."
+      },
+      {
+        category: "Quizizz • Câu 5",
+        text: "Câu 5. Một người đôi khi quên mình đã để chìa khóa ở đâu. Trong khi đó, một người khác không thể nhớ lại một số thông tin quan trọng về bản thân sau một tổn thương não. Hai tình trạng này khác nhau như thế nào?",
+        options: {
+          A: "Cả hai đều là biểu hiện của quên thông thường.",
+          B: "Người thứ nhất có thể gặp quên thông thường, còn người thứ hai có thể bị mất trí nhớ liên quan đến nguyên nhân thần kinh.",
+          C: "Cả hai đều chắc chắn mắc sa sút trí tuệ.",
+          D: "Cả hai đều mắc mất trí nhớ"
+        },
+        correct: "B",
+        explanation: "Quên chìa khóa đời thường khác với tình trạng mất trí nhớ liên quan đến nguyên nhân thần kinh sau tổn thương não."
+      }
+    ];
+
+    const STORAGE_KEY = "lop_hoc_dau_vet_html_saved_attempts";
+    const VISITOR_KEY = "lop_hoc_dau_vet_html_visitor_count";
+
+    let idx = 0;
+    let userAnswers = {};
+    let savedAttempts = [];
+
+    function initVisitorCount() {
+      let count = 0;
+      try {
+        count = parseInt(localStorage.getItem(VISITOR_KEY) || "0", 10) || 0;
+        count += 1;
+        localStorage.setItem(VISITOR_KEY, String(count));
+      } catch (e) {
+        count = 1;
+      }
+      document.getElementById("visitorPill").textContent = "👥 Đã có: " + count + " người vào lớp";
+    }
+
+    function loadSavedAttempts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        savedAttempts = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        savedAttempts = [];
+      }
+    }
+
+    function persistSavedAttempts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedAttempts));
+      } catch (e) {}
+    }
+
+    function updateProgress() {
+      const count = Object.keys(userAnswers).length;
+      document.getElementById("answeredProgress").textContent = "Đã chọn: " + count + " / " + QUESTIONS.length + " câu";
+    }
+
+    function setAvatarMood(mode, replayShake) {
+      const svg = document.getElementById("lecturerAvatar");
+      if (!svg) return;
+      svg.classList.remove("wrong-mode", "correct-mode");
+      if (mode === "wrong") {
+        svg.classList.add("wrong-mode");
+        if (replayShake) {
+          svg.classList.remove("wrong-mode");
+          void svg.offsetWidth;
+          svg.classList.add("wrong-mode");
+        }
+      } else if (mode === "correct") {
+        svg.classList.add("correct-mode");
+      }
+    }
+
+    function render() {
+      const q = QUESTIONS[idx];
+      document.getElementById("qCat").textContent = q.category;
+      document.getElementById("qNum").textContent = "Câu " + (idx + 1) + " / " + QUESTIONS.length;
+      document.getElementById("qBody").textContent = q.text;
+      const box = document.getElementById("mcqList");
+      box.innerHTML = "";
+      Object.entries(q.options).forEach(([k, v]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "mcq-btn";
+        b.dataset.k = k;
+        b.innerHTML = '<span class="key-badge">' + k + '</span><span>' + v + '</span>';
+        b.onclick = () => selectAndReveal(k);
+        box.appendChild(b);
+      });
+
+      const prevChoice = userAnswers[idx];
+      if (prevChoice) {
+        applyFeedback(prevChoice.chosen, false, false);
+      } else {
+        setAvatarMood("normal", false);
+        const chip = document.getElementById("lecChip");
+        chip.textContent = "Chờ bạn chọn";
+        chip.className = "chip";
+        document.getElementById("lecTitle").textContent = "Lời giải thích từ cô giảng viên";
+        document.getElementById("lecBody").textContent = "Bấm vào một đáp án A, B, C hoặc D trên bảng là cô giảng viên sẽ báo kết quả và giải thích ngay!";
+      }
+      updateProgress();
+    }
+
+    function applyFeedback(k, autoAdvanceIfDone, replayShake) {
+      const q = QUESTIONS[idx];
+      const chip = document.getElementById("lecChip");
+      const title = document.getElementById("lecTitle");
+      const body = document.getElementById("lecBody");
+
+      document.querySelectorAll(".mcq-btn").forEach((el) => {
+        el.classList.remove("wrong", "correct");
+        if (el.dataset.k === q.correct) {
+          el.classList.add("correct");
+        } else if (el.dataset.k === k) {
+          el.classList.add("wrong");
+        }
+      });
+
+      if (k === q.correct) {
+        setAvatarMood("correct", false);
+        chip.textContent = "Đúng: " + q.correct;
+        chip.className = "chip ok";
+        title.textContent = "Cô giảng viên khen & giải thích:";
+        body.textContent = "Đúng rồi! " + q.explanation;
+      } else {
+        setAvatarMood("wrong", replayShake);
+        chip.textContent = "Chưa đúng • Đáp án: " + q.correct;
+        chip.className = "chip hint";
+        title.textContent = "Cô giảng viên khoanh tay lắc đầu: Lựa chọn này chưa đúng";
+        body.textContent = "Lựa chọn " + k + " chưa đúng (đáp án đúng là " + q.correct + "). " + q.explanation;
+      }
+
+      if (autoAdvanceIfDone && Object.keys(userAnswers).length === QUESTIONS.length) {
+        showMsg("Bạn đã chọn đủ cả 8/8 câu rồi! Hãy điền tên/biệt danh bên dưới và bấm 'Lưu đáp án & hoàn thành' để xem lời cảm ơn nhé.");
+      }
+    }
+
+    function selectAndReveal(k) {
+      const q = QUESTIONS[idx];
+      userAnswers[idx] = {
+        questionIndex: idx + 1,
+        questionText: q.text,
+        chosen: k,
+        correct: q.correct,
+        isCorrect: k === q.correct
+      };
+      updateProgress();
+      applyFeedback(k, true, true);
+    }
+
+    function pickNext() { idx = (idx + 1) % QUESTIONS.length; render(); }
+
+    function pickRandom() {
+      if (QUESTIONS.length <= 1) return;
+      let next = idx;
+      while (next === idx) { next = Math.floor(Math.random() * QUESTIONS.length); }
+      idx = next;
+      render();
+    }
+
+    function showMsg(text) {
+      const el = document.getElementById("msg");
+      el.textContent = text;
+      el.classList.add("show");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSavedList() {
+      const box = document.getElementById("savedList");
+      if (!savedAttempts.length) {
+        box.innerHTML = "<strong>Danh sách đã lưu:</strong> Chưa có lượt nào được lưu.";
+        return;
+      }
+      const totalSaved = savedAttempts.length;
+      const rows = savedAttempts.slice().reverse().map((item, i) => {
+        const ansList = Object.values(item.answers || {});
+        const correctCount = ansList.filter(a => a.isCorrect).length;
+        const detail = ansList.map(a => "C" + a.questionIndex + ": " + a.chosen + (a.isCorrect ? "(Đúng)" : "(Sai)")).join(", ");
+        return "<div class='saved-item'>" +
+          "<strong>#" + (totalSaved - i) + " - " + escapeHtml(item.name) + "</strong> (" + escapeHtml(item.timestamp) + ") • Đúng " + correctCount + "/" + QUESTIONS.length + "<br>" +
+          "<span>Đáp án: " + escapeHtml(detail || "Chưa chọn câu nào") + "</span>" +
+          (item.note ? "<br><span>Chia sẻ: " + escapeHtml(item.note) + "</span>" : "") +
+          "</div>";
+      }).join("");
+      box.innerHTML = "<strong>Danh sách các lượt đã lưu trên trình duyệt (" + totalSaved + " lượt):</strong><div style='margin-top:8px;'>" + rows + "</div>";
+    }
+
+    function toggleSavedList() {
+      const box = document.getElementById("savedList");
+      const willShow = box.style.display === "none";
+      if (willShow) renderSavedList();
+      box.style.display = willShow ? "block" : "none";
+    }
+
+    function saveAttempt() {
+      const fullName = document.getElementById("fullName").value.trim();
+      const note = document.getElementById("ans").value.trim();
+      if (!fullName) {
+        showMsg("Bạn hãy nhập Họ và tên (biệt danh của bạn) trước khi lưu nhé.");
+        return;
+      }
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const ts = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+      const entry = {
+        timestamp: ts,
+        name: fullName,
+        note: note,
+        answers: Object.assign({}, userAnswers)
+      };
+      savedAttempts.push(entry);
+      persistSavedAttempts();
+      showMsg("Đã lưu đáp án của " + fullName + " thành công!");
+      document.getElementById("thankYouText").textContent = THANK_YOU_TEXT;
+      const ty = document.getElementById("thankYouBox");
+      ty.classList.add("show");
+      ty.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (document.getElementById("savedList").style.display !== "none") {
+        renderSavedList();
+      }
+    }
+
+    function downloadJson() {
+      const blob = new Blob([JSON.stringify(savedAttempts, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "dau_vet_dap_an.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function startNewPlayer() {
+      userAnswers = {};
+      idx = 0;
+      document.getElementById("fullName").value = "";
+      document.getElementById("ans").value = "";
+      document.getElementById("msg").classList.remove("show");
+      document.getElementById("thankYouBox").classList.remove("show");
+      render();
+    }
+
+    initVisitorCount();
+    loadSavedAttempts();
+    render();
+  </script>
+</body>
+</html>
